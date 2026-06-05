@@ -89,7 +89,7 @@ Open `progress/index.html` directly in any browser, or enable GitHub Pages on th
 
 ## Step 4: Scaffold the static HTML progress site
 
-Create five files inside `progress/`: one shared stylesheet and four HTML pages.
+Create seven files inside `progress/`: one shared stylesheet and six HTML pages.
 All pages share the same dark navy sidebar layout and academic typography.
 
 Use today's date and the project display name wherever placeholders appear below.
@@ -237,9 +237,9 @@ details.code-block pre { padding: 0.8rem 1rem; overflow-x: auto;
 
 ---
 
-### Sidebar nav snippet (reused in all 4 pages)
+### Sidebar nav snippet (reused in all 6 pages)
 
-Every page has the same `<aside id="sidebar">` block. The only difference is which `<a>` gets `class="active"`. The sidebar has two sections: **Pages** (links to all 4 pages) and **On this page** (anchor links to `<h2>` sections on the current page).
+Every page has the same `<aside id="sidebar">` block. The only difference is which `<a>` gets `class="active"`. The sidebar has two sections: **Pages** (links to all 6 pages) and **On this page** (anchor links to `<h2>` sections on the current page). Each page also gets a live "Page saved" timestamp via `document.lastModified` in a `<script>` tag before `</body>`.
 
 ```html
 <aside id="sidebar">
@@ -249,29 +249,44 @@ Every page has the same `<aside id="sidebar">` block. The only difference is whi
   </div>
   <nav>
     <div class="nav-section">Pages</div>
-    <a href="index.html" class="active">🏠 Overview</a>     <!-- remove active on other pages -->
+    <a href="index.html" class="active">🏠 Overview</a>
     <a href="ideas.html">💡 Ideas &amp; Design</a>
     <a href="literature.html">📚 Literature</a>
+    <a href="data.html">🗄️ Data</a>
     <a href="results.html">📊 Results</a>
+    <a href="notes.html">📝 Notes &amp; Recs</a>
     <div class="nav-section">On this page</div>
     <!-- anchor links to h2 sections on this page -->
   </nav>
   <div class="sidebar-footer">
     Started: [YYYY-MM-DD]<br>
-    Status: In Progress
+    Status: In Progress<br>
+    <span id="last-mod" style="font-size:0.65rem;"></span>
   </div>
 </aside>
+```
+
+Live timestamp script (place before `</body>` on every page):
+```html
+<script>
+  var d = new Date(document.lastModified);
+  document.getElementById('last-mod').textContent = 'Page saved: ' + d.toLocaleDateString('en-GB');
+</script>
 ```
 
 ---
 
 ### `progress/index.html` — Overview page
 
-Sections: Research Question (`.rq` block), At a Glance (`.cards` grid with method/treatment/outcome/data), Status callout, Milestones (`.milestones` list with ✅/🔄/⬜ icons), Update Log (`.update-log`).
+Sidebar "On this page" anchors: Milestones, Next Steps, Update Log.
 
-Fill milestone rows with the standard PhD project stages:
-Literature review → Data collection → Empirical analysis → First draft → Submitted.
-Mark the first one as ✅ Done with today's date; rest as ⬜ Pending.
+Sections:
+- **Research Question** — `.rq` block
+- **At a Glance** — `.cards` grid (Method, Treatment, Outcomes, Period)
+- **Status callout** — current stage and immediate next action
+- **Milestones** — `.milestones` list with ✅/🔄/⬜ icons and dates. Standard PhD stages: Research design → Data downloaded → Literature review → Data cleaned → Spatial merge → Analysis panel → DiD regressions → Robustness → First draft → Submitted
+- **Next Steps** — numbered `.milestones` list with priority badges (badge-amber = High, badge-blue = Medium, badge-gray = Later)
+- **Update Log** — `.update-log` with reverse-chronological dated entries
 
 ---
 
@@ -282,23 +297,37 @@ Sidebar "On this page" anchors: Research Question, Motivation, Identification, D
 Sections:
 - **Research Question** — `.rq` block
 - **Motivation** — why the question matters, what gap it fills
-- **Identification Strategy** — table with Treatment / Outcome / Variation / Estimator rows; numbered hypotheses list; table of threats and mitigations
-- **Data Sources** — sub-tables for Treatment data, Outcome/pollution data, Controls
+- **Identification Strategy** — table (Treatment / Outcome / Variation / Estimator); numbered hypotheses; threats-and-mitigations table
+- **Data Sources** — sub-tables for Treatment, Outcome, Controls (with download links)
 - **Scope Decisions** — table (Geography, Time, Plant types, Spatial unit)
-- **Comparison to Prior Work** — table comparing this paper to related papers
-- **Target Journals** — table with journal name and notes
+- **Comparison to Prior Work** — table vs. related papers
+- **Target Journals** — table with notes
 - **Idea Evolution** — `.update-log` with dated entries
 
 ---
 
 ### `progress/literature.html` — Literature page
 
-Sidebar "On this page" anchors: Reading List, plus one anchor per theme, plus Gaps.
+Sidebar "On this page" anchors: Reading List, one per theme, Gaps.
 
 Sections:
-- **Reading List** — wide table: Authors | Year | Title | Journal | Key Takeaway | Status (⬜/🔄/✅/⭐)
-- **Theme sections** (one `<h2>` per theme) — prose summaries of what the literature says
-- **Gaps Identified** — `.callout callout-warn` box with the key gap, then a bullet list
+- **Reading List** — table: Authors | Year | Title | Journal | Key Takeaway | Status (⬜/🔄/✅/⭐)
+- **Theme sections** — prose per theme
+- **Gaps Identified** — `.callout callout-warn` + bullet list
+
+---
+
+### `progress/data.html` — Data page
+
+Sidebar "On this page" anchors: Treatment, Outcome, NH3 Supplement, Controls, Merge Strategy, Data Quality.
+
+Sections:
+- **Treatment Data** — status callout, field dictionary table, data warnings, Stata code block for loading/filtering
+- **Outcome Data** — coverage table, variable table, files table, Stata code block
+- **NH3 Supplement** — source and format, emissions-vs-concentration warning, Stata code block
+- **Controls** — table of variables still to download (with links and status badges)
+- **Merge Strategy** — numbered steps table (spatial join → aggregate → merge → first_treated → controls)
+- **Data Quality Notes** — bullet list of known issues (CAMS gap-fill, boundary changes, mixed dataset, scenario choice, falsification variable)
 
 ---
 
@@ -306,16 +335,24 @@ Sections:
 
 Sidebar "On this page" anchors: Summary Stats, Maps & Figures, Regression Tables, Robustness.
 
-Each result follows this pattern:
+Each result block:
 1. `<h3>` title
-2. Either the rendered output (image tag or HTML table) OR a `.result-pending` placeholder
-3. A `<details class="code-block">` with `<summary>Show Stata code</summary>` and the do-file excerpt inside `<pre>`
+2. Rendered output (image) OR `.result-pending` placeholder
+3. `<details class="code-block"><summary>Show Stata code</summary><pre>…</pre></details>`
+
+Sections: Summary Statistics, Maps & Figures, Regression Tables, Robustness.
+
+---
+
+### `progress/notes.html` — Notes & Recommendations page
+
+Sidebar "On this page" anchors: Recommendations, Watch Points, Next Steps, Open Questions.
 
 Sections:
-- **Summary Statistics** — one block per dataset
-- **Maps & Figures** — one block per figure (event study, density map, dose-response, etc.)
-- **Regression Tables** — one block per table (main results, heterogeneity, etc.)
-- **Robustness** — `.callout callout-note` listing planned checks, then individual blocks
+- **Recommendations** — `.callout callout-tip` boxes grouped by On Identification, On Data, On the Paper
+- **Watch Points** — table: Issue | Risk level | Mitigation
+- **Next Steps** — numbered table: Task | Tool | Priority badge
+- **Open Questions** — `.update-log` style entries (label as date field, question as body)
 
 ---
 
