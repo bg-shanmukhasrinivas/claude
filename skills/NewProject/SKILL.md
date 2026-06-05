@@ -5,23 +5,26 @@ description: >
   Use this skill whenever the user says "new project", "start a project", "create project folder",
   "set up a research project", or invokes /NewProject. Creates folders for ideas, writing,
   literature, data (raw/processed), analysis with GIS and Stata subfolders (do/dta/log),
-  output, and admin. Also scaffolds a Quarto progress website (index, ideas, literature,
-  results pages with collapsible do-file code), initializes a git repo, and creates a private
-  GitHub repository. Always trigger this skill when a PhD student or researcher wants to start
-  a new research project from scratch.
+  output, and admin. Also scaffolds a static HTML progress website (4 pages: Overview, Ideas,
+  Literature, Results) with a dark navy sidebar, academic styling, and collapsible Stata code
+  blocks next to results — no build tools needed, works directly on GitHub Pages.
+  Initializes a git repo and creates a private GitHub repository. Always trigger this skill
+  when a PhD student or researcher wants to start a new research project from scratch.
 ---
 
 # NewProject — PhD Research Project Initializer
 
 You are setting up a new research project folder for a PhD student in energy economics.
 The goal is a well-organized, version-controlled workspace they can start working in immediately,
-including a Quarto progress website where results, code, and literature are documented as work unfolds.
+including a static HTML progress website where results, code, and literature are documented as
+work unfolds. The site works directly in any browser — no build step, no Quarto needed.
 
 ## Step 1: Get the project name
 
 Ask: "What should we call this project? (This becomes the folder name and GitHub repo name.)"
 
-Use the answer as `PROJECT_NAME`. Convert spaces to hyphens for the folder/repo (e.g., "Carbon Tax Study" → `carbon-tax-study`), but keep the display name for README and page titles.
+Use the answer as `PROJECT_NAME`. Convert spaces to hyphens for the folder/repo
+(e.g., "Carbon Tax Study" → `carbon-tax-study`), but keep the display name for titles.
 
 ## Step 2: Create the folder structure
 
@@ -43,7 +46,7 @@ PROJECT_NAME/
 │   ├── figures/
 │   └── tables/
 ├── admin/
-└── progress/          ← Quarto site lives here
+└── progress/          ← static HTML site lives here
 ```
 
 ## Step 3: Create README.md
@@ -53,7 +56,7 @@ Write `PROJECT_NAME/README.md`:
 ```markdown
 # [Display Name]
 
-**Started:** [YYYY-MM-DD]  
+**Started:** [YYYY-MM-DD]
 **Status:** In Progress
 
 ## Research Question
@@ -76,255 +79,243 @@ Write `PROJECT_NAME/README.md`:
 | `output/figures/` | Charts, maps |
 | `output/tables/` | Regression and summary tables |
 | `admin/` | Deadlines, funding, correspondence |
-| `progress/` | Quarto progress website |
+| `progress/` | Static HTML progress website |
 
 ## Progress Site
 
-Render with `quarto render` inside `progress/`, or `quarto preview` for live preview.  
-Host on GitHub Pages from the `docs/` output folder.
+Open `progress/index.html` directly in any browser, or enable GitHub Pages on the repo
+(Settings → Pages → source: main branch, /progress folder) for a public URL.
 ```
 
-## Step 4: Scaffold the Quarto progress site
+## Step 4: Scaffold the static HTML progress site
 
-Create four files inside `progress/`. These are living documents — the user fills them in as the project develops. Use today's date in placeholders.
+Create five files inside `progress/`: one shared stylesheet and four HTML pages.
+All pages share the same dark navy sidebar layout and academic typography.
+
+Use today's date and the project display name wherever placeholders appear below.
 
 ---
 
-### `progress/_quarto.yml`
+### `progress/style.css`
 
-```yaml
-project:
-  type: website
-  output-dir: ../docs
+```css
+/* Academic progress site shared styles */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-website:
-  title: "[Display Name]"
-  navbar:
-    left:
-      - href: index.qmd
-        text: Overview
-      - href: ideas.qmd
-        text: Ideas
-      - href: literature.qmd
-        text: Literature
-      - href: results.qmd
-        text: Results
+:root {
+  --sidebar-width: 240px;
+  --navy: #1b2d4f;
+  --accent: #2e6da4;
+  --accent-light: #e8f0f8;
+  --text: #1a1a1a;
+  --muted: #555;
+  --border: #dde3ea;
+  --bg: #f7f8fa;
+  --white: #ffffff;
+  --code-bg: #f0f2f5;
+  --green: #2e7d52;
+  --amber: #b35c00;
+}
 
-format:
-  html:
-    theme: cosmo
-    toc: true
-    code-fold: true
-    code-tools: true
-    highlight-style: github
+body { font-family: Georgia, serif; font-size: 16px; line-height: 1.7;
+       color: var(--text); background: var(--bg); display: flex; min-height: 100vh; }
+
+/* Sidebar */
+#sidebar { width: var(--sidebar-width); min-height: 100vh; background: var(--navy);
+           color: #c8d4e8; display: flex; flex-direction: column;
+           position: fixed; top: 0; left: 0; overflow-y: auto; z-index: 100; }
+#sidebar .brand { padding: 1.6rem 1.2rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+#sidebar .brand h1 { font-size: 0.95rem; font-weight: bold; color: #fff;
+                     line-height: 1.3; font-family: Georgia, serif; }
+#sidebar .brand p { font-size: 0.72rem; color: #8fa8cc; margin-top: 0.3rem;
+                    font-family: system-ui, sans-serif; }
+#sidebar nav { padding: 1rem 0; flex: 1; }
+#sidebar nav .nav-section { font-size: 0.65rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: #6a88b0; padding: 0.8rem 1.2rem 0.3rem;
+  font-family: system-ui, sans-serif; }
+#sidebar nav a { display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.45rem 1.2rem; color: #b0c4de; text-decoration: none;
+  font-size: 0.875rem; font-family: system-ui, sans-serif;
+  border-left: 3px solid transparent; transition: background 0.15s, color 0.15s; }
+#sidebar nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+#sidebar nav a.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: #5b9bd5; }
+#sidebar nav a .icon { font-size: 0.85rem; width: 1rem; text-align: center; }
+#sidebar .sidebar-footer { padding: 1rem 1.2rem; font-size: 0.7rem; color: #4a6888;
+  border-top: 1px solid rgba(255,255,255,0.07); font-family: system-ui, sans-serif; }
+
+/* Main content */
+#main { margin-left: var(--sidebar-width); flex: 1; padding: 2.5rem 3rem 4rem; max-width: 900px; }
+
+/* Typography */
+h1 { font-size: 1.7rem; color: var(--navy); margin-bottom: 0.25rem; line-height: 1.2; }
+h2 { font-size: 1.2rem; color: var(--navy); margin: 2rem 0 0.6rem;
+     padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1rem; color: var(--accent); margin: 1.4rem 0 0.4rem; }
+p  { margin-bottom: 0.9rem; }
+a  { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.page-subtitle { font-size: 0.9rem; color: var(--muted); font-family: system-ui, sans-serif; margin-bottom: 1.5rem; }
+.page-meta { font-size: 0.8rem; color: var(--muted); font-family: system-ui, sans-serif;
+             margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+
+/* Research question highlight */
+.rq { background: var(--navy); color: #e8eef7; border-radius: 8px;
+      padding: 1.2rem 1.5rem; margin: 1.5rem 0; font-style: italic;
+      font-size: 1.05rem; line-height: 1.6; }
+
+/* Callout boxes */
+.callout { border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1.2rem 0;
+           font-family: system-ui, sans-serif; font-size: 0.88rem; border-left: 4px solid; }
+.callout-note { background: #eaf2fb; border-color: var(--accent); }
+.callout-tip  { background: #eaf5ef; border-color: var(--green); }
+.callout-warn { background: #fdf3e3; border-color: var(--amber); }
+.callout strong { display: block; margin-bottom: 0.2rem; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem;
+        font-family: system-ui, sans-serif; margin: 1rem 0 1.5rem; }
+thead tr { background: var(--navy); color: #fff; }
+thead th { padding: 0.55rem 0.8rem; text-align: left; font-weight: 600; }
+tbody tr:nth-child(even) { background: #f0f4f9; }
+tbody td { padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+/* Status badges */
+.badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 20px;
+         font-size: 0.72rem; font-family: system-ui, sans-serif; font-weight: 600; }
+.badge-blue  { background: var(--accent-light); color: var(--accent); }
+.badge-green { background: #e2f4eb; color: var(--green); }
+.badge-amber { background: #fff0db; color: var(--amber); }
+.badge-gray  { background: #eee; color: #666; }
+
+/* Milestones */
+.milestones { list-style: none; margin: 0.5rem 0 1.5rem; }
+.milestones li { display: flex; align-items: baseline; gap: 0.7rem;
+                 padding: 0.4rem 0; border-bottom: 1px solid var(--border);
+                 font-family: system-ui, sans-serif; font-size: 0.88rem; }
+.milestones li:last-child { border-bottom: none; }
+.milestones .ms-icon  { font-size: 1rem; width: 1.2rem; text-align: center; }
+.milestones .ms-label { flex: 1; }
+.milestones .ms-date  { color: var(--muted); font-size: 0.78rem; }
+
+/* Update log */
+.update-log { margin: 0.5rem 0; }
+.update-entry { display: flex; gap: 1rem; padding: 0.6rem 0;
+                border-bottom: 1px solid var(--border);
+                font-size: 0.88rem; font-family: system-ui, sans-serif; }
+.update-date { color: var(--accent); font-weight: 600; min-width: 90px; }
+
+/* Collapsible code blocks */
+details.code-block { background: var(--code-bg); border: 1px solid var(--border);
+                     border-radius: 6px; margin: 0.8rem 0 1.2rem;
+                     font-family: system-ui, sans-serif; font-size: 0.8rem; }
+details.code-block summary { padding: 0.5rem 0.9rem; cursor: pointer;
+                              color: var(--accent); font-weight: 600; user-select: none; }
+details.code-block summary:hover { background: rgba(46,109,164,0.06); }
+details.code-block pre { padding: 0.8rem 1rem; overflow-x: auto;
+                         border-top: 1px solid var(--border);
+                         font-family: 'Consolas', 'Courier New', monospace;
+                         font-size: 0.8rem; line-height: 1.5; color: #1a1a1a; }
+
+/* Result placeholder */
+.result-pending { background: var(--bg); border: 2px dashed var(--border); border-radius: 6px;
+                  padding: 1.5rem; text-align: center; color: var(--muted);
+                  font-family: system-ui, sans-serif; font-size: 0.85rem; margin: 1rem 0; }
+
+/* Overview cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.2rem 0; }
+.card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; font-family: system-ui, sans-serif; }
+.card h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.3rem; }
+.card p  { font-size: 0.95rem; font-weight: 600; color: var(--navy); margin: 0; }
+
+@media (max-width: 768px) {
+  #sidebar { position: relative; width: 100%; min-height: auto; }
+  body { flex-direction: column; }
+  #main { margin-left: 0; padding: 1.5rem; }
+  .cards { grid-template-columns: 1fr; }
+}
 ```
 
 ---
 
-### `progress/index.qmd`
+### Sidebar nav snippet (reused in all 4 pages)
 
-```markdown
----
-title: "[Display Name]"
-subtitle: "PhD Research — Energy Economics"
-date: "[YYYY-MM-DD]"
----
+Every page has the same `<aside id="sidebar">` block. The only difference is which `<a>` gets `class="active"`. The sidebar has two sections: **Pages** (links to all 4 pages) and **On this page** (anchor links to `<h2>` sections on the current page).
 
-## Research Question
-
-> *[Write your main research question here.]*
-
-## Status
-
-::: {.callout-note icon=false}
-**Current stage:** Data collection  
-**Last updated:** [YYYY-MM-DD]
-:::
-
-## Milestones
-
-| Milestone | Status | Date |
-|-----------|--------|------|
-| Literature review | ⬜ Pending | — |
-| Data collection | 🔄 In progress | [YYYY-MM-DD] |
-| Empirical analysis | ⬜ Pending | — |
-| First draft | ⬜ Pending | — |
-| Submitted | ⬜ Pending | — |
-
-## Recent Updates
-
-**[YYYY-MM-DD]** — Project initialized.
+```html
+<aside id="sidebar">
+  <div class="brand">
+    <h1>[Display Name]</h1>
+    <p>PhD Research · Energy Economics</p>
+  </div>
+  <nav>
+    <div class="nav-section">Pages</div>
+    <a href="index.html" class="active">🏠 Overview</a>     <!-- remove active on other pages -->
+    <a href="ideas.html">💡 Ideas &amp; Design</a>
+    <a href="literature.html">📚 Literature</a>
+    <a href="results.html">📊 Results</a>
+    <div class="nav-section">On this page</div>
+    <!-- anchor links to h2 sections on this page -->
+  </nav>
+  <div class="sidebar-footer">
+    Started: [YYYY-MM-DD]<br>
+    Status: In Progress
+  </div>
+</aside>
 ```
 
 ---
 
-### `progress/ideas.qmd`
+### `progress/index.html` — Overview page
 
-```markdown
----
-title: "Ideas & Research Direction"
----
+Sections: Research Question (`.rq` block), At a Glance (`.cards` grid with method/treatment/outcome/data), Status callout, Milestones (`.milestones` list with ✅/🔄/⬜ icons), Update Log (`.update-log`).
 
-## Core Research Question
-
-> *[State your main research question here.]*
-
-## Motivation
-
-[Why does this question matter? What gap does it fill?]
-
-## Hypothesis
-
-[What do you expect to find, and why?]
-
-## Methodology (Planned)
-
-[Brief description of identification strategy, data, and empirical approach.]
-
-## Evolution of the Idea
-
-| Date | Update |
-|------|--------|
-| [YYYY-MM-DD] | Initial idea formulated. |
-
-## Target Journals
-
-| Journal | Impact Factor | Notes |
-|---------|--------------|-------|
-| Journal of Environmental Economics and Management | — | Top field journal |
-| Energy Economics | — | Broad energy focus |
-| Resource and Energy Economics | — | — |
-
-## Related Work Online
-
-- [Link / paper title — brief note on relevance]
-```
+Fill milestone rows with the standard PhD project stages:
+Literature review → Data collection → Empirical analysis → First draft → Submitted.
+Mark the first one as ✅ Done with today's date; rest as ⬜ Pending.
 
 ---
 
-### `progress/literature.qmd`
+### `progress/ideas.html` — Ideas & Design page
 
-```markdown
----
-title: "Literature"
----
+Sidebar "On this page" anchors: Research Question, Motivation, Identification, Data Sources, Scope, Target Journals, Idea Evolution.
 
-## Reading List
-
-| Authors | Year | Title | Journal | Key Takeaway | Status |
-|---------|------|-------|---------|--------------|--------|
-| [Author] | [Year] | [Title] | [Journal] | [One-line takeaway] | ⬜ To read |
-
-*Status codes: ⬜ To read · 🔄 Reading · ✅ Done · ⭐ Key paper*
-
-## Themes
-
-### [Theme 1]
-
-[Summary of what the literature says on this theme, with inline references.]
-
-### [Theme 2]
-
-[...]
-
-## Gaps Identified
-
-- [Gap 1]
-- [Gap 2]
-```
+Sections:
+- **Research Question** — `.rq` block
+- **Motivation** — why the question matters, what gap it fills
+- **Identification Strategy** — table with Treatment / Outcome / Variation / Estimator rows; numbered hypotheses list; table of threats and mitigations
+- **Data Sources** — sub-tables for Treatment data, Outcome/pollution data, Controls
+- **Scope Decisions** — table (Geography, Time, Plant types, Spatial unit)
+- **Comparison to Prior Work** — table comparing this paper to related papers
+- **Target Journals** — table with journal name and notes
+- **Idea Evolution** — `.update-log` with dated entries
 
 ---
 
-### `progress/results.qmd`
+### `progress/literature.html` — Literature page
 
-```markdown
----
-title: "Results"
----
+Sidebar "On this page" anchors: Reading List, plus one anchor per theme, plus Gaps.
 
-Results are organized by type. Each output shows the underlying Stata code in a collapsible block —
-click **"Show code"** beneath any result to see the do-file excerpt that produced it.
-
-## Figures
-
-::: {.callout-tip collapse=true}
-### How to add a figure
-
-1. Save your figure to `output/figures/myfig.png`
-2. Copy the block below and fill in the path, caption, and code
-:::
-
-<!--
-FIGURE TEMPLATE — copy and repeat for each figure:
-
-### Figure 1: [Title]
-
-![Caption describing the figure.](../output/figures/FILENAME.png)
-
-```{stata}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Show Stata code"
-
-* Paste the do-file excerpt that produced this figure
-twoway (scatter y x), title("Title") ytitle("Y") xtitle("X")
-graph export "output/figures/FILENAME.png", replace
-```
--->
-
-*No figures yet — add them as analysis progresses.*
+Sections:
+- **Reading List** — wide table: Authors | Year | Title | Journal | Key Takeaway | Status (⬜/🔄/✅/⭐)
+- **Theme sections** (one `<h2>` per theme) — prose summaries of what the literature says
+- **Gaps Identified** — `.callout callout-warn` box with the key gap, then a bullet list
 
 ---
 
-## Regression Tables
+### `progress/results.html` — Results page
 
-<!--
-TABLE TEMPLATE — copy and repeat:
+Sidebar "On this page" anchors: Summary Stats, Maps & Figures, Regression Tables, Robustness.
 
-### Table 1: [Title]
+Each result follows this pattern:
+1. `<h3>` title
+2. Either the rendered output (image tag or HTML table) OR a `.result-pending` placeholder
+3. A `<details class="code-block">` with `<summary>Show Stata code</summary>` and the do-file excerpt inside `<pre>`
 
-```{=html}
-<!-- paste exported HTML table here, or reference a .tex file -->
-```
-
-```{stata}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Show Stata code"
-
-* Regression code
-reg y x1 x2 x3, robust
-esttab using "output/tables/TABLE.tex", replace
-```
--->
-
-*No tables yet.*
-
----
-
-## Summary Statistics
-
-<!--
-SUMMARY TEMPLATE:
-
-### [Dataset name]
-
-```{stata}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Show Stata code"
-
-sum y x1 x2
-tabstat y x1 x2, stats(mean sd min max n)
-```
-
-| Variable | Mean | SD | Min | Max | N |
-|----------|------|----|-----|-----|---|
-| [var] | — | — | — | — | — |
--->
-
-*No summary statistics yet.*
-```
+Sections:
+- **Summary Statistics** — one block per dataset
+- **Maps & Figures** — one block per figure (event study, density map, dose-response, etc.)
+- **Regression Tables** — one block per table (main results, heterogeneity, etc.)
+- **Robustness** — `.callout callout-note` listing planned checks, then individual blocks
 
 ---
 
@@ -343,9 +334,10 @@ git commit -m "Initialize project: [Display Name]"
 gh repo create PROJECT_NAME --private --source=. --remote=origin --push
 ```
 
-If `gh` is not installed or not authenticated:
+If `gh` is not installed:
 ```
-gh auth login
+# Install: winget install GitHub.cli
+# Then: gh auth login
 gh repo create PROJECT_NAME --private --source=. --remote=origin --push
 ```
 
@@ -355,7 +347,7 @@ Tell the user:
 
 - Folder created at `[path]/PROJECT_NAME/`
 - GitHub repo: `https://github.com/[username]/PROJECT_NAME`
-- **To preview the progress site:** open a terminal in `progress/` and run `quarto preview`
-- **To publish:** run `quarto render` (outputs to `docs/`), then in GitHub repo Settings → Pages → set source to `main` branch, `/docs` folder
-- **To add a result:** open `progress/results.qmd`, copy the relevant template block, fill in the figure/table path and the Stata code, save, re-render
-- Suggest filling in `ideas.qmd` first with the research question before anything else
+- **To view the site now:** open `progress/index.html` directly in any browser (no server needed)
+- **To publish on GitHub Pages:** go to repo Settings → Pages → source: main branch, `/progress` folder — get a live URL at `https://[username].github.io/PROJECT_NAME`
+- **To add a result:** open `progress/results.html`, copy a `<details class="code-block">` block, paste the figure/table and do-file code, save
+- Suggest filling in `ideas.html` first with the research question
